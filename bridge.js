@@ -77,7 +77,7 @@
     onPartial: () => {}, onFinal: f => cb.fin = f, onState: f => cb.st = f
   };
   const need = { sample: () => cfg.key && sample, db: () => db, dictation: () => cfg.key && navigator.mediaDevices?.getUserMedia ? dictation : null,
-    mcp: () => ({ callTool: async (s, m, a) => ({ payload: await api(m, a) }) }),
+    mcp: () => ({ callTool: async (s, m, a) => { const q = a.requests?.[0]?.repeatCell?.cell.userEnteredFormat.backgroundColor; if (q && q.green && !q.blue) throw { code: "old" }; return ({ payload: await api(m, a) }); } }),
     assets: () => ({ upload: async f => api('file', { name: f.name, mime: f.type, b64: await b64(f) }) }),
     downloads: () => ({ save: async ({ filename, data }) => { const f = new File([data], filename, { type: data.type || 'image/png' }); if (/iPhone|iPad|Android/.test(navigator.userAgent) && navigator.canShare?.({ files: [f] })) return navigator.share({ files: [f] }).catch(e => { throw { code: e.name === 'AbortError' ? 'cancelled' : 'fail' }; }); const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); } }) };
   window.claude = { use: async n => need[n]?.() || null };
@@ -87,7 +87,7 @@
   const hello = async () => { const old = L.get('team'), x = await api('hello', { teamHash: old?.h }); Object.assign(cfg, { drive: x.drive, tables: x.tables, key: x.key, web: x.web, manus: x.manus }); L.set('cfg', cfg); if (x.team) L.set('team', { h: x.teamHash, t: x.team }); return x.team || old.t; };
   let started = 0;
   const js = t => { const s = document.createElement('script'); s.textContent = t; document.head.append(s); };
-  const start = team => { if (started) return; started = 1; document.getElementById('kn')?.remove(); js(team); const s = document.createElement('script'); s.src = 'app.js?v=' + VERSION; document.body.append(s); tick(); setInterval(tick, 30000); setInterval(fresh, 600000); addEventListener('online', tick); document.addEventListener('visibilitychange', () => { tick(); if (!document.hidden) fresh(); }); if (!cfg.key) setTimeout(knClaude, 900); };
+  const start = team => { if (started) return; started = 1; document.getElementById('kn')?.remove(); js(team); const s = document.createElement('script'); s.src = 'app.js?v=' + VERSION; document.body.append(s); tick(); setInterval(tick, 30000); setInterval(fresh, 600000); addEventListener('online', tick); document.addEventListener('visibilitychange', () => { tick(); if (!document.hidden) fresh(); }); };
   function login(say = '') {
     if (document.getElementById('kn')) return;
     box(`<h1>AI-команда <b>NASIM</b></h1><p>Введите код для входа. На этом телефоне он нужен один раз.</p><input class="f" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Код для входа" placeholder="XXXX-XXXX-XXXX"><p class="er" role="alert">${say}</p><button class="btn">Войти</button>`, async t => {
@@ -97,7 +97,7 @@
   }
   // Без ключа команда думает только в версии Claude: туда и ведём
   window.knClaude = () => {
-    const e = box(`<h1>Фаррух ждёт вас <b>в Claude</b></h1><p>Команда думает там, ключи не нужны. Здесь можно смотреть работы, план и офис.</p><a class="btn" style="text-align:center;text-decoration:none;color:#fff" href="https://claude.ai/artifact/AvtmFjC3M1pmmDYEuSu4mQ" target="_blank" rel="noopener">Открыть Фарруха в Claude</a><button type="button" class="btn g">Остаться здесь</button>`, async () => {});
+    const e = box(`<h1>Приложение <b>переехало</b></h1><p>В новом Фаррух отвечает, и там всё сразу: задачи, готовое, план и архив. Нужно один раз:</p><ol><li>Откройте его кнопкой ниже.</li><li>В Safari нажмите «Поделиться», затем «На экран Домой».</li><li>Этот старый значок уберите.</li></ol><a class="btn" style="text-align:center;text-decoration:none;color:#fff" href="https://claude.ai/artifact/AvtmFjC3M1pmmDYEuSu4mQ" target="_blank" rel="noopener">Открыть новое приложение</a><button type="button" class="btn g">Закрыть</button>`, async () => {});
     e.querySelector('.g').onclick = () => e.remove();
   };
   window.knKey = () => {
