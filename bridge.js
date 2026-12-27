@@ -87,7 +87,7 @@
   const hello = async () => { const old = L.get('team'), x = await api('hello', { teamHash: old?.h }); Object.assign(cfg, { drive: x.drive, tables: x.tables, key: x.key, web: x.web, manus: x.manus }); L.set('cfg', cfg); if (x.team) L.set('team', { h: x.teamHash, t: x.team }); return x.team || old.t; };
   let started = 0;
   const js = t => { const s = document.createElement('script'); s.textContent = t; document.head.append(s); };
-  const start = team => { if (started) return; started = 1; document.getElementById('kn')?.remove(); js(team); const s = document.createElement('script'); s.src = 'app.js?v=' + VERSION; document.body.append(s); tick(); setInterval(tick, 30000); setInterval(fresh, 600000); addEventListener('online', tick); document.addEventListener('visibilitychange', () => { tick(); if (!document.hidden) fresh(); }); if (!cfg.key) setTimeout(knKey, 900); };
+  const start = team => { if (started) return; started = 1; document.getElementById('kn')?.remove(); js(team); const s = document.createElement('script'); s.src = 'app.js?v=' + VERSION; document.body.append(s); tick(); setInterval(tick, 30000); setInterval(fresh, 600000); addEventListener('online', tick); document.addEventListener('visibilitychange', () => { tick(); if (!document.hidden) fresh(); }); if (!cfg.key) setTimeout(knClaude, 900); };
   function login(say = '') {
     if (document.getElementById('kn')) return;
     box(`<h1>AI-команда <b>NASIM</b></h1><p>Введите код для входа. На этом телефоне он нужен один раз.</p><input class="f" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Код для входа" placeholder="XXXX-XXXX-XXXX"><p class="er" role="alert">${say}</p><button class="btn">Войти</button>`, async t => {
@@ -95,6 +95,11 @@
       L.set('code', code); if (started) location.reload(); else start(team);
     });
   }
+  // Без ключа команда думает только в версии Claude: туда и ведём
+  window.knClaude = () => {
+    const e = box(`<h1>Фаррух ждёт вас <b>в Claude</b></h1><p>Команда думает там, ключи не нужны. Здесь можно смотреть работы, план и офис.</p><a class="btn" style="text-align:center;text-decoration:none;color:#fff" href="https://claude.ai/artifact/AvtmFjC3M1pmmDYEuSu4mQ" target="_blank" rel="noopener">Открыть Фарруха в Claude</a><button type="button" class="btn g">Остаться здесь</button>`, async () => {});
+    e.querySelector('.g').onclick = () => e.remove();
+  };
   window.knKey = () => {
     const e = box(`<h1>Подключить <b>ИИ</b></h1><p>Команда думает через Gemini от Google. Ключ бесплатный, карта не нужна.</p><ol><li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Откройте Google AI Studio</a></li><li>Нажмите «Create API key» и скопируйте ключ.</li><li>Вставьте его сюда.</li></ol><input class="f" type="password" autocomplete="off" aria-label="Ключ Gemini" placeholder="${cfg.key ? 'Ключ уже есть, можно заменить' : 'Ключ Gemini'}"><p class="er" role="alert"></p><button class="btn">Подключить</button><button type="button" class="btn g">Позже</button>`, async k => {
       if (!k) throw { say: 'Вставьте ключ.' };
