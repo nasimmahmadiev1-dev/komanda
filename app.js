@@ -304,7 +304,7 @@ const SAY = { idea: 'Ищу идею', script: 'Пишу сценарий', chec
 let of = null, demo = 0, mod3 = null; const calmMotion = matchMedia('(prefers-reduced-motion:reduce)');
 async function mount() {
   const me = of = { key: '', at: '' }; const fail3 = t => { const e = $('#oload'); if (e) { e.hidden = false; e.textContent = t; } };
-  try { mod3 ||= await import('./office3d.js?v=261227-1846'); } catch { return fail3('Офис не загрузился. Проверьте интернет и откройте ещё раз'); }
+  try { mod3 ||= await import('./office3d.js?v=261227-2044'); } catch { return fail3('Офис не загрузился. Проверьте интернет и откройте ещё раз'); }
   if (of !== me || !$('#o3')) return; const lay = $('#ol'), who = {}, names = Object.fromEntries([['nasim', 'Насим', 'Глава', 'nasim'], ...CREW.map(c => [c[0], c[1], c[2], c[3]])].map(c => [c[0], c]));
   lay.innerHTML = Object.keys(mod3.SEAT).map(k => `<button class="who" data-k="${k}" data-a="see" data-id="${k}" aria-label="${names[k][1]}, ${names[k][2]}"><b>${names[k][1]}</b><i>${names[k][2]}</i><u></u></button>`).join(''); lay.querySelectorAll('.who').forEach(e => who[e.dataset.k] = e);
   $('.cams').innerHTML = Object.entries(mod3.CAMS).map(([k, c]) => `<button class="chip" data-a="cam" data-id="${k}" aria-pressed="${k === 'all'}">${c[0]}</button>`).join('');
